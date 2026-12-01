@@ -25,7 +25,7 @@ TypeScript/Node with SQLite (better-sqlite3), vitest for tests, plain HTML/JS lo
 Keep all registry/health/next-action logic in a standalone core package (no UI imports); the VS Code extension later imports that package and renders services in a sidebar tree view and status bar, reusing the same CLI/library API
 
 ## Steps
-- [ ] 1. Scaffold npm TypeScript project with vitest and a src/core + src/cli layout; run `npm test` to confirm green
+- [x] 1. Scaffold npm TypeScript project with vitest and a src/core + src/cli layout; run `npm test` to confirm green
 - [ ] 2. Define the service schema (name, port, url, owner, whyHeld, health check type) and a SQLite storage module with add/list/get; test round-trip
 - [ ] 3. Implement health check runner (HTTP GET, TCP connect, shell command) with timeout and result recording; test with a local stub server
 - [ ] 4. Add owner and why-held fields with validation and migration for existing rows; test rejection of missing owner
