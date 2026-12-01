@@ -2,6 +2,21 @@
 
 A local-first ledger of dev services that records owner, health, and why-held reasons — and tells you the single next action instead of just listing ports.
 
+![ServiceLedger dashboard (desktop)](docs/screenshots/desktop.png)
+
+![ServiceLedger dashboard (mobile)](docs/screenshots/mobile.png)
+
+## Why it is better than the alternatives
+
+| | Static port lists | Spreadsheets | Heavyweight service catalogs | ServiceLedger |
+|---|---|---|---|---|
+| Ownership | ❌ | ⚠️ manual | ✅ | ✅ validated per service |
+| Health checks | ❌ | ❌ | ✅ | ✅ HTTP / TCP / command, with history |
+| Why-held reasons | ❌ | ⚠️ manual | ❌ | ✅ validated field |
+| Next-action guidance | ❌ | ❌ | ❌ | ✅ ranked recommendation |
+| Local-first / no hosted infra | ✅ | ✅ | ❌ | ✅ SQLite, zero services |
+| Lightweight | ✅ | ✅ | ❌ | ✅ single CLI + local dashboard |
+
 ## Features
 
 - Local-first service registry (SQLite via better-sqlite3) — no paid services
@@ -38,7 +53,7 @@ node dist/cli/index.js list
 # run a health check (exits 1 on failure)
 node dist/cli/index.js check api
 
-# summary counts
+# summary counts + top next action
 node dist/cli/index.js status
 ```
 
