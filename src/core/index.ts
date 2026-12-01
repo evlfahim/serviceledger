@@ -8,3 +8,6 @@ export interface CoreHealth {
 export function coreHealth(): CoreHealth {
   return { status: 'ok', version: CORE_VERSION };
 }
+
+export * from './schema.js';
+export * from './store.js';

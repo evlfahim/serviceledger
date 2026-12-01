@@ -1,0 +1,82 @@
+import Database from 'better-sqlite3';
+import type { Service, ServiceInput } from './schema.js';
+import { validateServiceInput } from './schema.js';
+
+export class ServiceStore {
+  private db: Database.Database;
+
+  constructor(path = ':memory:') {
+    this.db = new Database(path);
+    this.db.pragma('journal_mode = WAL');
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS services (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL UNIQUE,
+        port INTEGER,
+        url TEXT,
+        owner TEXT,
+        why_held TEXT,
+        health_type TEXT,
+        health_target TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+    `);
+  }
+
+  close(): void { this.db.close(); }
+
+  add(input: ServiceInput): Service {
+    validateServiceInput(input);
+    const now = new Date().toISOString();
+    const stmt = this.db.prepare(`
+      INSERT INTO services (name, port, url, owner, why_held, health_type, health_target, created_at, updated_at)
+      VALUES (@name, @port, @url, @owner, @whyHeld, @healthType, @healthTarget, @now, @now)
+    `);
+    const info = stmt.run({
+      name: input.name.trim(),
+      port: input.port ?? null,
+      url: input.url ?? null,
+      owner: input.owner ?? null,
+      whyHeld: input.whyHeld ?? null,
+      healthType: input.healthType ?? null,
+      healthTarget: input.healthTarget ?? null,
+      now,
+    });
+    return this.get(Number(info.lastInsertRowid))!;
+  }
+
+  list(): Service[] {
+    const rows = this.db.prepare('SELECT * FROM services ORDER BY name COLLATE NOCASE').all() as any[];
+    return rows.map(rowToService);
+  }
+
+  get(idOrName: number | string): Service | null {
+    const row = typeof idOrName === 'number'
+      ? this.db.prepare('SELECT * FROM services WHERE id = ?').get(idOrName)
+      : this.db.prepare('SELECT * FROM services WHERE name = ?').get(idOrName);
+    return row ? rowToService(row) : null;
+  }
+
+  delete(idOrName: number | string): boolean {
+    const res = typeof idOrName === 'number'
+      ? this.db.prepare('DELETE FROM services WHERE id = ?').run(idOrName)
+      : this.db.prepare('DELETE FROM services WHERE name = ?').run(idOrName);
+    return res.changes > 0;
+  }
+}
+
+function rowToService(row: any): Service {
+  return {
+    id: row.id,
+    name: row.name,
+    port: row.port,
+    url: row.url,
+    owner: row.owner,
+    whyHeld: row.why_held,
+    healthType: row.health_type,
+    healthTarget: row.health_target,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
