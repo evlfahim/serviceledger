@@ -34,4 +34,4 @@ Keep all registry/health/next-action logic in a standalone core package (no UI i
 - [x] 7. Build local web dashboard (plain HTML/JS served by Node) showing services, health, owner, and next action; verify it loads
 - [x] 8. Add end-to-end test: add service, run check, assert next action appears
 - [x] 9. Extract core into a library entry point and add a minimal VS Code extension scaffold that imports it
-- [ ] 10. Write README with install, run, CLI usage, and how to turn the core into the VS Code plugin
+- [x] 10. Write README with install, run, CLI usage, and how to turn the core into the VS Code plugin
