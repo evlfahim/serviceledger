@@ -1,0 +1,58 @@
+{
+  "name": "serviceledger-vscode",
+  "displayName": "ServiceLedger",
+  "description": "Local-first dev service ledger: owner, health, why-held reasons, and the next action.",
+  "version": "0.1.0",
+  "publisher": "serviceledger",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "serviceledger.showNextAction",
+        "title": "ServiceLedger: Show Next Action"
+      },
+      {
+        "command": "serviceledger.listServices",
+        "title": "ServiceLedger: List Services"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "serviceledger",
+          "title": "ServiceLedger",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "serviceledger": [
+        {
+          "id": "serviceledger.services",
+          "name": "Services"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "tsc -p ./",
+    "vscode:prepublish": "npm run build"
+  },
+  "dependencies": {
+    "serviceledger": "file:.."
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^7.0.2"
+  }
+}
