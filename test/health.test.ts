@@ -70,6 +70,7 @@ describe('ServiceStore.check', () => {
     const store = new ServiceStore(':memory:');
     const svc = store.add({
       name: 'web',
+      owner: 'alice',
       url: `http://127.0.0.1:${httpPort}/`,
       healthType: 'http',
       healthTarget: `http://127.0.0.1:${httpPort}/`,
@@ -85,7 +86,7 @@ describe('ServiceStore.check', () => {
 
   it('throws when no health check configured', async () => {
     const store = new ServiceStore(':memory:');
-    const svc = store.add({ name: 'bare' });
+    const svc = store.add({ name: 'bare', owner: 'alice' });
     await expect(store.check(svc)).rejects.toThrow(/no health check/);
     store.close();
   });

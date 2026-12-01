@@ -33,6 +33,8 @@ export class ServiceStore {
         checked_at TEXT NOT NULL
       );
     `);
+    // Migration: existing rows may have NULL/blank owner; mark them unassigned.
+    this.db.prepare(`UPDATE services SET owner = 'unassigned' WHERE owner IS NULL OR TRIM(owner) = ''`).run();
   }
 
   close(): void { this.db.close(); }

@@ -28,7 +28,7 @@ Keep all registry/health/next-action logic in a standalone core package (no UI i
 - [x] 1. Scaffold npm TypeScript project with vitest and a src/core + src/cli layout; run `npm test` to confirm green
 - [x] 2. Define the service schema (name, port, url, owner, whyHeld, health check type) and a SQLite storage module with add/list/get; test round-trip
 - [x] 3. Implement health check runner (HTTP GET, TCP connect, shell command) with timeout and result recording; test with a local stub server
-- [ ] 4. Add owner and why-held fields with validation and migration for existing rows; test rejection of missing owner
+- [x] 4. Add owner and why-held fields with validation and migration for existing rows; test rejection of missing owner
 - [ ] 5. Implement next-action engine that ranks failing health, missing owner, and stale why-held into one recommended action; test with fixture services
 - [ ] 6. Build CLI commands (add, list, check, status) on top of core; test via CLI runner
 - [ ] 7. Build local web dashboard (plain HTML/JS served by Node) showing services, health, owner, and next action; verify it loads

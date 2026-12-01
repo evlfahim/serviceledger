@@ -35,4 +35,6 @@ export function validateServiceInput(input: ServiceInput): asserts input is Serv
   if (input.healthType !== undefined && input.healthType !== null) {
     if (!['http', 'tcp', 'command'].includes(input.healthType)) throw new Error('healthType must be http, tcp or command');
   }
+  if (typeof input.owner !== 'string' || input.owner.trim() === '') throw new Error('Owner is required');
+  if (input.whyHeld !== undefined && input.whyHeld !== null && typeof input.whyHeld !== 'string') throw new Error('whyHeld must be a string');
 }
