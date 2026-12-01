@@ -52,3 +52,18 @@ describe('CLI', () => {
     expect(r.code).toBe(2);
   });
 });
+
+describe('CLI unknown flags', () => {
+  it('list --bogus exits 2 with usage hint', async () => {
+    const r = await runCli(['list', '--bogus', '--db', db]);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toMatch(/Unknown flag/i);
+    expect(r.stderr).toMatch(/Usage:/i);
+  });
+
+  it('add --bogus exits 2 with usage hint', async () => {
+    const r = await runCli(['add', '--name', 'api', '--owner', 'alice', '--bogus', '--db', db]);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toMatch(/Unknown flag/i);
+  });
+});

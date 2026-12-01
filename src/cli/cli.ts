@@ -46,6 +46,19 @@ export async function runCli(argv: string[], env: NodeJS.ProcessEnv = process.en
   const cmd = positional[0];
 
   try {
+  const ALLOWED: Record<string, string[]> = {
+      add: ['name', 'owner', 'port', 'url', 'why-held', 'health-type', 'health-target', 'db', 'help'],
+      list: ['db', 'help'],
+      status: ['db', 'help'],
+      check: ['db', 'help'],
+    };
+    if (cmd && ALLOWED[cmd]) {
+      const allowed = ALLOWED[cmd];
+      const unknown = Object.keys(flags).filter((k) => !allowed.includes(k));
+      if (unknown.length) {
+        throw new Error(`Unknown flag(s): ${unknown.map((k) => '--' + k).join(', ')}. Usage: serviceledger ${cmd}${cmd === 'add' ? ' --name N --owner O' : cmd === 'check' ? ' <name>' : ''} [--db <path>]`);
+      }
+    }
     if (!cmd || cmd === 'help' || flags.help) {
       log('Usage: serviceledger <command> [options]\n\nCommands:\n  add --name N --owner O [--port P] [--url U] [--why-held R] [--health-type http|tcp|command] [--health-target T]\n  list\n  check <name>\n  status\n\nOptions: --db <path> (default ./serviceledger.db or $SERVICELEDGER_DB)');
       return { code: 0, stdout: out.join('\n'), stderr: err.join('\n') };
