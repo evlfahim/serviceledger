@@ -1,9 +1,7 @@
 #!/usr/bin/env node
-import { coreHealth } from '../core/index.js';
+import { runCli } from './cli.js';
 
-const args = process.argv.slice(2);
-if (args[0] === '--version' || args[0] === '-v') {
-  console.log(coreHealth().version);
-} else {
-  console.log('serviceledger', JSON.stringify(coreHealth()));
-}
+const result = await runCli(process.argv.slice(2));
+if (result.stdout) console.log(result.stdout);
+if (result.stderr) console.error(result.stderr);
+process.exit(result.code);

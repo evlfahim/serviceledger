@@ -30,7 +30,7 @@ Keep all registry/health/next-action logic in a standalone core package (no UI i
 - [x] 3. Implement health check runner (HTTP GET, TCP connect, shell command) with timeout and result recording; test with a local stub server
 - [x] 4. Add owner and why-held fields with validation and migration for existing rows; test rejection of missing owner
 - [x] 5. Implement next-action engine that ranks failing health, missing owner, and stale why-held into one recommended action; test with fixture services
-- [ ] 6. Build CLI commands (add, list, check, status) on top of core; test via CLI runner
+- [x] 6. Build CLI commands (add, list, check, status) on top of core; test via CLI runner
 - [ ] 7. Build local web dashboard (plain HTML/JS served by Node) showing services, health, owner, and next action; verify it loads
 - [ ] 8. Add end-to-end test: add service, run check, assert next action appears
 - [ ] 9. Extract core into a library entry point and add a minimal VS Code extension scaffold that imports it
