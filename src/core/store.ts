@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3';
 import type { Service, ServiceInput } from './schema.js';
+import { runHealthCheck, type HealthCheckResult } from './health.js';
 import { validateServiceInput } from './schema.js';
 
 export class ServiceStore {
@@ -20,6 +21,16 @@ export class ServiceStore {
         health_target TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS health_checks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        service_id INTEGER NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+        type TEXT NOT NULL,
+        target TEXT NOT NULL,
+        ok INTEGER NOT NULL,
+        duration_ms INTEGER NOT NULL,
+        message TEXT,
+        checked_at TEXT NOT NULL
       );
     `);
   }
@@ -58,6 +69,42 @@ export class ServiceStore {
     return row ? rowToService(row) : null;
   }
 
+  async check(service: Service, opts: { timeoutMs?: number } = {}): Promise<HealthCheckResult> {
+    if (!service.healthType || !service.healthTarget) throw new Error(`Service "${service.name}" has no health check configured`);
+    const r = await runHealthCheck(service.healthType, service.healthTarget, opts);
+    const result: HealthCheckResult = {
+      serviceId: service.id,
+      serviceName: service.name,
+      type: service.healthType,
+      target: service.healthTarget,
+      ok: r.ok,
+      durationMs: r.durationMs,
+      message: r.message,
+      checkedAt: new Date().toISOString(),
+    };
+    this.recordHealthCheck(service.id, result);
+    return result;
+  }
+
+  recordHealthCheck(serviceId: number, result: { type: string; target: string; ok: boolean; durationMs: number; message: string; checkedAt: string }): void {
+    this.db.prepare(`
+      INSERT INTO health_checks (service_id, type, target, ok, duration_ms, message, checked_at)
+      VALUES (@serviceId, @type, @target, @ok, @durationMs, @message, @checkedAt)
+    `).run({
+      serviceId,
+      type: result.type,
+      target: result.target,
+      ok: result.ok ? 1 : 0,
+      durationMs: result.durationMs,
+      message: result.message,
+      checkedAt: result.checkedAt,
+    });
+  }
+
+  listHealthChecks(serviceId: number, limit = 50): any[] {
+    return this.db.prepare('SELECT * FROM health_checks WHERE service_id = ? ORDER BY id DESC LIMIT ?').all(serviceId, limit) as any[];
+  }
+
   delete(idOrName: number | string): boolean {
     const res = typeof idOrName === 'number'
       ? this.db.prepare('DELETE FROM services WHERE id = ?').run(idOrName)
@@ -80,3 +127,5 @@ function rowToService(row: any): Service {
     updatedAt: row.updated_at,
   };
 }
+
+// Health check history is stored in a separate table; see health.ts for the runner.
