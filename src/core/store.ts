@@ -103,6 +103,11 @@ export class ServiceStore {
     });
   }
 
+  latestHealthCheck(serviceId: number): any | null {
+    const row = this.db.prepare('SELECT * FROM health_checks WHERE service_id = ? ORDER BY id DESC LIMIT 1').get(serviceId);
+    return row ?? null;
+  }
+
   listHealthChecks(serviceId: number, limit = 50): any[] {
     return this.db.prepare('SELECT * FROM health_checks WHERE service_id = ? ORDER BY id DESC LIMIT ?').all(serviceId, limit) as any[];
   }
