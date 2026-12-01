@@ -35,7 +35,7 @@ Keep all registry/health/next-action logic in a standalone core package (no UI i
 - [x] 8. Add end-to-end test: add service, run check, assert next action appears
 - [x] 9. Extract core into a library entry point and add a minimal VS Code extension scaffold that imports it
 - [x] 10. Write README with install, run, CLI usage, and how to turn the core into the VS Code plugin
-- [ ] 11. Validate POST /api/check body and return clean 400 usage errors for missing/invalid JSON
+- [x] 11. Validate POST /api/check body and return clean 400 usage errors for missing/invalid JSON
 - [ ] 12. Make CLI reject unknown flags (e.g., list --bogus) with exit 2 and a usage hint
 - [ ] 13. Print/document a fixed default dashboard port and make status output distinct from list (e.g., summary counts plus top next action)
 - [ ] 14. Add a usage hint to terse CLI error messages (e.g., check <unknown>)

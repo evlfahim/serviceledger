@@ -55,3 +55,29 @@ describe('dashboard', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('POST /api/check validation', () => {
+  it('400s with usage on missing body', async () => {
+    const res = await fetch(`${base}/api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.usage).toContain('POST /api/check');
+  });
+  it('400s with usage on invalid JSON', async () => {
+    const res = await fetch(`${base}/api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'not json' });
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toMatch(/invalid json/i);
+    expect(body.usage).toBeDefined();
+  });
+  it('400s with usage on missing name', async () => {
+    const res = await fetch(`${base}/api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toMatch(/name/i);
+  });
+  it('400s with usage on non-object body', async () => {
+    const res = await fetch(`${base}/api/check`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify([1,2]) });
+    expect(res.status).toBe(400);
+  });
+});

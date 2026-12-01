@@ -63,14 +63,30 @@ export function createDashboardServer(opts: DashboardServerOptions = {}): http.S
         let raw = '';
         req.on('data', c => raw += c);
         req.on('end', async () => {
+          const usage = 'Usage: POST /api/check with JSON body {"name": "<service-name>"}';
           try {
-            const { name } = JSON.parse(raw || '{}');
-            const svc = store.get(name);
-            if (!svc) return send(404, JSON.stringify({ error: `Service "${name}" not found` }), 'application/json');
+            if (!raw.trim()) {
+              return send(400, JSON.stringify({ error: 'Missing request body', usage }), 'application/json');
+            }
+            let parsed: any;
+            try {
+              parsed = JSON.parse(raw);
+            } catch {
+              return send(400, JSON.stringify({ error: 'Invalid JSON body', usage }), 'application/json');
+            }
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+              return send(400, JSON.stringify({ error: 'Body must be a JSON object', usage }), 'application/json');
+            }
+            const name = parsed.name;
+            if (typeof name !== 'string' || !name.trim()) {
+              return send(400, JSON.stringify({ error: 'Missing or invalid "name" (non-empty string required)', usage }), 'application/json');
+            }
+            const svc = store.get(name.trim());
+            if (!svc) return send(404, JSON.stringify({ error: `Service "${name.trim()}" not found`, usage }), 'application/json');
             const result = await store.check(svc);
             return send(200, JSON.stringify({ ok: result.ok, durationMs: result.durationMs, message: result.message, checkedAt: result.checkedAt }), 'application/json');
           } catch (e: any) {
-            return send(400, JSON.stringify({ error: e?.message ?? String(e) }), 'application/json');
+            return send(400, JSON.stringify({ error: e?.message ?? String(e), usage }), 'application/json');
           } finally {
             store.close();
           }
