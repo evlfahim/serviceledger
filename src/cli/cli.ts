@@ -37,6 +37,16 @@ function fmtService(s: any, next: any): string {
   return lines.join('\n');
 }
 
+function usageFor(cmd: string | undefined): string {
+  switch (cmd) {
+    case 'add': return 'Usage: serviceledger add --name N --owner O [--port P] [--url U] [--why-held R] [--health-type http|tcp|command] [--health-target T] [--db <path>]';
+    case 'list': return 'Usage: serviceledger list [--db <path>]';
+    case 'status': return 'Usage: serviceledger status [--db <path>]';
+    case 'check': return 'Usage: serviceledger check <name> [--db <path>]';
+    default: return 'Usage: serviceledger <command> [options] (add|list|check|status)';
+  }
+}
+
 export async function runCli(argv: string[], env: NodeJS.ProcessEnv = process.env): Promise<CliResult> {
   const out: string[] = [];
   const err: string[] = [];
@@ -56,7 +66,7 @@ export async function runCli(argv: string[], env: NodeJS.ProcessEnv = process.en
       const allowed = ALLOWED[cmd];
       const unknown = Object.keys(flags).filter((k) => !allowed.includes(k));
       if (unknown.length) {
-        throw new Error(`Unknown flag(s): ${unknown.map((k) => '--' + k).join(', ')}. Usage: serviceledger ${cmd}${cmd === 'add' ? ' --name N --owner O' : cmd === 'check' ? ' <name>' : ''} [--db <path>]`);
+        throw new Error(`Unknown flag(s): ${unknown.map((k) => '--' + k).join(', ')}`);
       }
     }
     if (!cmd || cmd === 'help' || flags.help) {
@@ -128,6 +138,7 @@ export async function runCli(argv: string[], env: NodeJS.ProcessEnv = process.en
     return { code: 0, stdout: out.join('\n'), stderr: err.join('\n') };
   } catch (e: any) {
     error(e?.message ?? String(e));
+    error(usageFor(cmd));
     return { code: 2, stdout: out.join('\n'), stderr: err.join('\n') };
   }
 }

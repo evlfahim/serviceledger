@@ -77,3 +77,25 @@ describe('CLI status distinct from list', () => {
     expect(r.stdout).toMatch(/Top next action:/);
   });
 });
+
+describe('CLI usage hints on errors', () => {
+  it('check <unknown> prints usage hint', async () => {
+    const r = await runCli(['check', 'nope', '--db', db]);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toMatch(/not found/i);
+    expect(r.stderr).toMatch(/Usage: serviceledger check/i);
+  });
+
+  it('add missing owner prints usage hint', async () => {
+    const r = await runCli(['add', '--name', 'api', '--db', db]);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toMatch(/--owner is required/i);
+    expect(r.stderr).toMatch(/Usage: serviceledger add/i);
+  });
+
+  it('unknown command prints usage hint', async () => {
+    const r = await runCli(['bogus', '--db', db]);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toMatch(/Usage:/i);
+  });
+});
