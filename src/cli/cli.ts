@@ -93,12 +93,22 @@ export async function runCli(argv: string[], env: NodeJS.ProcessEnv = process.en
           }
           if (cmd === 'status') {
             const counts = { critical: 0, warning: 0, info: 0, ok: 0 } as Record<string, number>;
+            const ranked: { s: any; next: any }[] = [];
             for (const s of services) {
               const latest = store.latestHealthCheck(s.id);
               const next = computeNextAction(s, latest ? { ok: !!latest.ok, checkedAt: latest.checked_at, message: latest.message ?? '' } : null);
               counts[next.priority]++;
+              ranked.push({ s, next });
             }
-            log(`\nSummary: ${counts.critical} critical, ${counts.warning} warning, ${counts.info} info, ${counts.ok} ok`);
+            const order = { critical: 0, warning: 1, info: 2, ok: 3 } as Record<string, number>;
+            ranked.sort((a, b) => order[a.next.priority] - order[b.next.priority]);
+            log(`\nSummary: ${counts.critical} critical, ${counts.warning} warning, ${counts.info} info, ${counts.ok} ok (${services.length} total)`);
+            const top = ranked[0];
+            if (top && top.next.priority !== 'ok') {
+              log(`Top next action: ${top.s.name} — ${top.next.action} — ${top.next.reason}`);
+            } else {
+              log('Top next action: none — all services healthy');
+            }
           }
         }
       } else if (cmd === 'check') {

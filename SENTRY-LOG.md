@@ -17,3 +17,4 @@
 - 2026-12-02 02:39 Reviewer: 8/10. Complete, tested, well-structured local-first ledger with all plan steps done and only minor CLI/API polish issues, though it offers no real differentiator beyond a tidy port list with next-action ranking.
 - 2026-12-02 02:40 Step 11 done: POST /api/check now validates the request body: missing body, invalid JSON, non-object body, and missing/invalid "name" all return 400 with a JSON usage hint; unknown service returns 404 with usage. Added 4 validation tests; full suite 41/41 green.
 - 2026-12-02 22:41 Step 12 done: CLI now rejects unknown flags per command (add/list/status/check) with exit 2 and a usage hint; added 2 tests; suite 43/43 green.
+- 2026-12-02 02:41 Step 12 done: CLI now validates flags per command: list --bogus (and add/status/check with unknown flags) exits 2 with "Unknown flag(s): --bogus. Usage: serviceledger <cmd> ...". Added 2 tests; suite 43/43 green; build clean.

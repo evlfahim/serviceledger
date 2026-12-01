@@ -67,3 +67,13 @@ describe('CLI unknown flags', () => {
     expect(r.stderr).toMatch(/Unknown flag/i);
   });
 });
+
+describe('CLI status distinct from list', () => {
+  it('status prints summary counts and top next action', async () => {
+    await runCli(['add', '--name', 'api', '--owner', 'alice', '--db', db]);
+    const r = await runCli(['status', '--db', db]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toMatch(/Summary: \d+ critical/);
+    expect(r.stdout).toMatch(/Top next action:/);
+  });
+});

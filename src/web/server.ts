@@ -103,11 +103,14 @@ export function createDashboardServer(opts: DashboardServerOptions = {}): http.S
   return server;
 }
 
+export const DEFAULT_PORT = 4173;
+
 export function startDashboard(opts: DashboardServerOptions = {}): Promise<http.Server> {
-  const port = opts.port ?? Number(process.env.PORT ?? 0);
+  const port = opts.port ?? (process.env.PORT ? Number(process.env.PORT) : DEFAULT_PORT);
   const host = opts.host ?? '127.0.0.1';
   const server = createDashboardServer(opts);
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
     server.listen(port, host, () => resolve(server));
   });
 }
@@ -177,10 +180,13 @@ setInterval(load, 15000);
 
 // CLI entry: node dist/web/server.js
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const port = Number(process.env.PORT ?? 0);
+  const port = process.env.PORT ? Number(process.env.PORT) : DEFAULT_PORT;
   startDashboard({ port }).then(server => {
     const addr = server.address();
     const p = typeof addr === 'object' && addr ? addr.port : port;
     console.log(`ServiceLedger dashboard on http://127.0.0.1:${p}`);
+  }).catch(err => {
+    console.error(`Failed to start dashboard: ${err?.message ?? err}`);
+    process.exit(1);
   });
 }

@@ -49,7 +49,7 @@ The database path defaults to `./serviceledger.db`; override with `--db <path>` 
 ### Web dashboard
 
 ```sh
-npm run dashboard   # serves on http://127.0.0.1:<port> (PORT env to set a fixed port; default is an ephemeral port)
+npm run dashboard   # serves on http://127.0.0.1:4173 (fixed default port; set PORT env to override)
 ```
 
 Endpoints: `GET /` (dashboard), `GET /api/services`, `GET /api/status`, `POST /api/check`.
